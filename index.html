@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulasi UTS Arus Laut 2026</title>
+    <style>
+        body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: #f8f9fa; margin: 0; padding: 20px; display: flex; justify-content: center; align-items: center; min-height: 100vh; color: #333; }
+        .container { background-color: #ffffff; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); width: 100%; max-width: 850px; padding: 40px; box-sizing: border-box; }
+        .header-title { text-align: center; color: #0d6efd; font-size: 28px; font-weight: bold; margin-bottom: 10px; }
+        .header-subtitle { text-align: center; color: #6c757d; font-size: 14px; margin-bottom: 30px; }
+        .grid-menu { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px; }
+        .btn-outline { background-color: transparent; border: 1px solid #0d6efd; color: #0d6efd; padding: 15px; border-radius: 6px; cursor: pointer; font-size: 13px; text-align: left; font-weight: 500; transition: 0.2s; height: 100%; display: flex; align-items: center; }
+        .btn-outline:hover { background-color: #f0f7ff; }
+        .btn-solid { background-color: #0d6efd; color: white; border: none; padding: 15px; border-radius: 6px; cursor: pointer; font-size: 15px; font-weight: bold; width: 100%; text-align: center; transition: 0.2s; }
+        .btn-solid:hover { background-color: #0b5ed7; }
+        .btn-prev { background-color: #6c757d; color: white; border: none; padding: 12px 24px; border-radius: 6px; cursor: pointer; font-weight: bold; }
+        .btn-green { background-color: #198754 !important; width: auto !important; padding: 12px 24px; display: block; }
+        .quiz-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 10px; }
+        .category-title { color: #0d6efd; font-size: 18px; font-weight: bold; margin: 0; max-width: 70%; }
+        .question-counter { color: #6c757d; font-size: 14px; font-weight: 500; }
+        .progress-bar-container { width: 100%; background-color: #e9ecef; height: 6px; border-radius: 3px; margin-bottom: 25px; overflow: hidden; }
+        .progress-bar { height: 100%; background-color: #0d6efd; width: 0%; transition: width 0.3s ease; }
+        .question-box { background-color: #f0f7ff; border: 1px solid #cce3fd; border-radius: 8px; padding: 25px; font-size: 17px; margin-bottom: 20px; text-align: left; font-weight: 500; line-height: 1.6;}
+        .options-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+        .option-item { display: flex; align-items: flex-start; padding: 12px 15px; border: 1px solid #ced4da; border-radius: 6px; cursor: pointer; transition: 0.2s; line-height: 1.4; }
+        .option-item:hover { background-color: #f8f9fa; }
+        .option-item input { margin-right: 15px; margin-top: 3px; transform: scale(1.2); flex-shrink: 0; pointer-events: none; }
+        .option-item.selected { border-color: #0d6efd; background-color: #f0f7ff; font-weight: 600; }
+        .quiz-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 20px; gap: 10px; }
+        .review-card { border: 1px solid #cce3fd; border-radius: 8px; padding: 20px; margin-bottom: 15px; background-color: #f8fbfd; text-align: left;}
+        .wrong-pg { border-color: #f8d7da; background-color: #fff5f5; }
+        .ans-user { padding: 10px; border-radius: 4px; font-size: 14px; margin-top: 5px; background: white; border: 1px solid #eee; }
+        .ans-ref { background-color: #e8f4fd; padding: 10px; border-radius: 4px; font-size: 14px; color: #084298; margin-top: 5px; }
+        .review-badge { background-color: #e9ecef; color: #495057; font-size: 11px; padding: 3px 8px; border-radius: 4px; float: right; }
+    </style>
+</head>
+<body>
+
+<div class="container" id="home-screen">
+    <div class="header-title">SIMULASI UTS ARUS LAUT 2026</div>
+    <div class="header-subtitle">OS2207 Ocean Current</div>
+    <div class="grid-menu" id="menu-container"></div>
+    <button class="btn-solid" style="width: 100%; margin-top: 10px;" onclick="startQuiz('Semua Topik')">Mulai Semua Topik</button>
+</div>
+
+<div class="container" id="quiz-screen" style="display: none;">
+    <div class="quiz-header">
+        <h2 class="category-title" id="current-category-text">Kategori</h2>
+        <div class="question-counter" id="question-counter">Soal 1 / 10</div>
+    </div>
+    <div class="progress-bar-container"><div class="progress-bar" id="progress-bar"></div></div>
+    <div class="question-box" id="question-text">...</div>
+    <div id="answer-container"></div>
+    <div class="quiz-footer">
+        <button class="btn-prev" id="btn-prev" onclick="prevQuestion()">Sebelumnya</button>
+        <button class="btn-solid btn-green" id="btn-lihat-hasil" onclick="showResults()">Lihat Hasil Akhir</button>
+        <button class="btn-solid" id="btn-next" style="width: auto; padding: 12px 24px;" onclick="nextQuestion()">Selanjutnya</button>
+    </div>
+</div>
+
+<div class="container" id="result-screen" style="display: none;">
+    <div class="header-title" style="font-size: 24px;">Hasil Simulasi UTS</div>
+    <div class="score-card" style="border: 1px solid #e9ecef; border-radius: 8px; padding: 20px; margin-bottom: 30px;">
+        <div style="display:flex; justify-content: space-between; margin-bottom: 10px;"><span>Topik:</span><span id="score-category-name" style="font-weight:bold;">...</span></div>
+        <div style="display:flex; justify-content: space-between; font-weight: bold; color: #198754; font-size: 22px;"><span>Skor Benar:</span><span id="score-text-total">0/0</span></div>
+    </div>
+    <div id="review-container"></div>
+    <button class="btn-solid" onclick="location.reload()" style="width: 100%; margin-top: 20px;">Kembali ke Menu Utama</button>
+</div>
+
+<script>
+/**
+ * DATA SOAL LENGKAP BAB 1, 2, DAN 3
+ * Sumber: Materi Kuliah OS2207 FITB ITB
+ */
+const databaseSoal = [
+    // --- BAB 1: PENDAHULUAN ---
+    { kategori: "Bab 1: Pendahuluan", tipe: "pg", pertanyaan: "Apa definisi dari arus laut?", pilihan: ["Gerakan vertikal massa air", "Gerakan horizontal massa air laut akibat gaya penggerak", "Gerakan orbital partikel air", "Gerakan air yang hanya di permukaan"], kunci_jawaban: "Gerakan horizontal massa air laut akibat gaya penggerak" },
+    { kategori: "Bab 1: Pendahuluan", tipe: "tf", pertanyaan: "Gaya penggerak arus laut meliputi gradien tekanan, pasang surut, gelombang laut, dan gesekan angin.", pilihan: ["Benar", "Salah"], kunci_jawaban: "Benar" },
+    { kategori: "Bab 1: Pendahuluan", tipe: "pg", pertanyaan: "Arus geostropik timbul akibat keseimbangan gaya gradien tekanan dengan gaya...", pilihan: ["Gesekan angin", "Coriolis", "Gravitasi", "Sentrifugal"], kunci_jawaban: "Coriolis" },
+    { kategori: "Bab 1: Pendahuluan", tipe: "pg", pertanyaan: "Sirkulasi termohalin diawali di kutub karena proses pendinginan dan pembentukan es menyebabkan densitas di permukaan menjadi...", pilihan: ["Kecil dan ringan", "Besar dan berat", "Tetap konstan", "Sama dengan air tawar"], kunci_jawaban: "Besar dan berat" },
+    { kategori: "Bab 1: Pendahuluan", tipe: "pg", pertanyaan: "Besar kecepatan arus permukaan akibat angin secara kasar adalah ... dari kecepatan angin.", pilihan: ["1%", "3%", "5%", "10%"], kunci_jawaban: "3%" },
+    { kategori: "Bab 1: Pendahuluan", tipe: "pg", pertanyaan: "Tipe arus pasut yang berotasi searah jarum jam di BBU terdapat di...", pilihan: ["Teluk", "Estuari", "Lepas pantai (open ocean)", "Selat sempit"], kunci_jawaban: "Lepas pantai (open ocean)" },
+    { kategori: "Bab 1: Pendahuluan", tipe: "tf", pertanyaan: "Sirkulasi termohalin mentranspor sekitar 50% panas dari tropik ke lintang tinggi.", pilihan: ["Benar", "Salah"], kunci_jawaban: "Benar" },
+    { kategori: "Bab 1: Pendahuluan", tipe: "tf", pertanyaan: "Slope (kemiringan) muka air laut tidak dapat terbentuk akibat perbedaan tekanan udara di atas permukaan laut.", pilihan: ["Benar", "Salah"], kunci_jawaban: "Salah"},
+    { kategori: "Bab 1: Pendahuluan", tipe: "pg", pertanyaan: "Bagaimana urutan mekanisme pembentukan arus densitas di daerah pantai?", pilihan: ["Run off air tawar -> Gradien densitas lepas pantai -> Muka air pantai lebih tinggi -> Arus densitas ke lepas pantai", "Penguapan tinggi -> Densitas naik -> Air tenggelam -> Arus permukaan", "Angin bertiup -> Transport Ekman -> Upwelling -> Arus densitas", "Gelombang pecah -> Momentum sejajar pantai -> Longshore current"], kunci_jawaban: "Run off air tawar -> Gradien densitas lepas pantai -> Muka air pantai lebih tinggi -> Arus densitas ke lepas pantai"},
+    { kategori: "Bab 1: Pendahuluan", tipe: "pg", pertanyaan: "Sirkulasi termohalin diawali di daerah kutub melalui proses...", pilihan: ["Pemanasan intensif di permukaan", "Pendinginan dan pembentukan es", "Tiupan angin pasat yang kuat", "Pengaliran air tawar dari sungai besar"], kunci_jawaban: "Pendinginan dan pembentukan es"},
+    { kategori: "Bab 1: Pendahuluan", tipe: "tf", pertanyaan: "Sirkulasi termohalin memengaruhi neraca panas dan iklim dunia dengan membawa massa air dingin ke lintang rendah.", pilihan: ["Benar", "Salah"], kunci_jawaban: "Benar"},
+    { kategori: "Bab 1: Pendahuluan", tipe: "pg", pertanyaan: "Berapa banyak panas yang ditranspor oleh laut dari daerah tropik ke lintang tinggi untuk mempertahankan temperatur bumi?", pilihan: ["Sekitar 10%", "Sekitar 25%", "Sekitar 50%", "Sekitar 75%"], kunci_jawaban: "Sekitar 50%"},
+    { kategori: "Bab 1: Pendahuluan", tipe: "pg", pertanyaan: "Siapa ilmuwan yang mengamati bahwa bongkah es di Arctic berbelok 20°-40° dari arah angin pada tahun 1898?", pilihan: ["Sverdrup", "Stommel", "Munk", "Nansen"], kunci_jawaban: "Nansen"},
+    { kategori: "Bab 1: Pendahuluan", tipe: "tf", pertanyaan: "Penyimpangan arah arus permukaan terhadap arah angin adalah sebesar 45 derajat.", pilihan: ["Benar", "Salah"], kunci_jawaban: "Benar"},
+    { kategori: "Bab 1: Pendahuluan", tipe: "pg", pertanyaan: "Sirkulasi arus skala besar di daerah subtropik yang dibentuk oleh angin pasat dan angin baratan disebut...", pilihan: ["Ekman Spiral", "Subtropical Gyre", "Global Conveyor Belt", "Thermohaline Circulation"], kunci_jawaban: "Subtropical Gyre"},
+    { kategori: "Bab 1: Pendahuluan", tipe: "tf", pertanyaan: "Di Lintang Utara (BBU), arah sirkulasi Subtropical Gyre adalah searah jarum jam.", pilihan: ["Benar", "Salah"], kunci_jawaban: "Benar"},
+    { kategori: "Bab 1: Pendahuluan", tipe: "pg", pertanyaan: "Arus yang digerakkan oleh momentum gelombang pecah yang sejajar pantai disebut...", pilihan: ["Rip current", "Onshore current", "Longshore current", "Density current"], kunci_jawaban: "Longshore current"},
+    { kategori: "Bab 1: Pendahuluan", tipe: "tf", pertanyaan: "Menurut Shepard dan Inman (1951), sirkulasi arus perairan pantai dibagi menjadi Coastal Current dan Near Shore Current System.", pilihan: ["Benar", "Salah"], kunci_jawaban: "Benar"},
+    { kategori: "Bab 1: Pendahuluan", tipe: "pg", pertanyaan: "Tipe arus pasang surut yang ditemukan di selat yang menghubungkan dua badan air yang tidak berhubungan disebut tipe...", pilihan: ["Rotasi", "Bolak-balik", "Hidrolik", "Geostropik"], kunci_jawaban: "Hidrolik"},
+    { kategori: "Bab 1: Pendahuluan", tipe: "tf", pertanyaan: "Arus pasang surut tipe rotasi di Belahan Bumi Utara (BBU) berputar searah jarum jam.", pilihan: ["Benar", "Salah"], kunci_jawaban: "Benar"},
+    { kategori: "Bab 1: Pendahuluan", tipe: "pg", pertanyaan: "Di manakah biasanya ditemukan tipe arus pasang surut bolak-balik?", pilihan: ["Open ocean (Laut lepas)", "Teluk atau Estuari", "Selat antar pulau", "Palung laut dalam"], kunci_jawaban: "Teluk atau Estuari"},
+
+    // --- BAB 2: ARUS GEOSTROPIK ---
+    { kategori: "Bab 2: Arus Geostropik", tipe: "pg", pertanyaan: "Gaya primer yang berperan sebagai penggerak dalam arus geostropik adalah...", pilihan: ["Gaya Coriolis", "Gaya Gradien Tekanan", "Gaya Gesek", "Gravitasi"], kunci_jawaban: "Gaya Gradien Tekanan" },
+    { kategori: "Bab 2: Arus Geostropik", tipe: "pg", pertanyaan: "Gaya sekunder yang berperan sebagai pembelok arah arus geostropik adalah...", pilihan: ["Gaya Coriolis", "Gaya Gradien Tekanan", "Gaya Gesek", "Tekanan Atmosfer"], kunci_jawaban: "Gaya Coriolis" },
+    { kategori: "Bab 2: Arus Geostropik", tipe: "tf", pertanyaan: "Arus geostropik bergerak pada bagian interior laut dan tidak dipengaruhi gaya gesekan.", pilihan: ["Benar", "Salah"], kunci_jawaban: "Benar" },
+    { kategori: "Bab 2: Arus Geostropik", tipe: "pg", pertanyaan: "Di Belahan Bumi Utara (BBU), arus akan dibelokkan ke arah...", pilihan: ["Kiri", "Kanan", "Bawah", "Atas"], kunci_jawaban: "Kanan" },
+    { kategori: "Bab 2: Arus Geostropik", tipe: "pg", pertanyaan: "Istilah 'Thermal Winds' mengkaji distribusi vertikal arus akibat gradien horizontal dari...", pilihan: ["Suhu", "Tekanan", "Densitas", "Salinitas"], kunci_jawaban: "Densitas" },
+    { kategori: "Bab 2: Arus Geostropik", tipe: "tf", pertanyaan: "Gaya geostropik tidak berlaku untuk daerah equator karena parameter f = 0.", pilihan: ["Benar", "Salah"], kunci_jawaban: "Benar" },
+    { kategori: "Bab 2: Arus Geostropik", tipe: "pg", pertanyaan: "Arah arus geostropik di BBU selalu menempatkan muka air yang tinggi di sebelah ... arus.", pilihan: ["Kiri", "Kanan", "Depan", "Belakang"], kunci_jawaban: "Kanan" },
+    { kategori: "Bab 2: Arus Geostropik", tipe: "tf", pertanyaan: "Slope isobar berlawanan arah dengan slope isopiknal (densitas konstan).", pilihan: ["Benar", "Salah"], kunci_jawaban: "Benar" },
+    { kategori: "Bab 2: Arus Geostropik", tipe: "pg", pertanyaan: "Penentuan kecepatan absolut arus di bawah permukaan sering menggunakan metode...", pilihan: ["Alpha Spiral", "Beta Spiral", "Gamma Flow", "Delta Jet"], kunci_jawaban: "Beta Spiral" },
+    { kategori: "Bab 2: Arus Geostropik", tipe: "tf", pertanyaan: "Kecepatan arus geostropik relatif antara dua stasiun oseanografi hanya memberikan komponen yang tegak lurus garis antar stasiun.", pilihan: ["Benar", "Salah"], kunci_jawaban: "Benar" },
+    { kategori: "Bab 2: Arus Geostropik", tipe: "pg", pertanyaan: "Arus geostropik terbentuk akibat adanya keseimbangan antara dua gaya utama, yaitu...", pilihan: ["Gaya Gesek Permukaan dan Gaya Coriolis", "Gaya Gradien Tekanan dan Gaya Coriolis", "Gaya Gravitasi dan Gaya Sentrifugal", "Gaya Termohalin dan Gaya Angin"], kunci_jawaban: "Gaya Gradien Tekanan dan Gaya Coriolis"},
+    { kategori: "Bab 2: Arus Geostropik", tipe: "tf", pertanyaan: "Dalam pembentukan arus geostropik, Gaya Gradien Tekanan berperan sebagai gaya primer (penggerak), sedangkan Gaya Coriolis berperan sebagai gaya sekunder (pembelok).", pilihan: ["Benar", "Salah"], kunci_jawaban: "Benar"},
+    { kategori: "Bab 2: Arus Geostropik", tipe: "pg", pertanyaan: "Arus geostropik umumnya bergerak pada bagian interior laut. Apa yang dimaksud dengan 'bagian interior' tersebut?", pilihan: ["Daerah yang sangat dekat dengan permukaan laut", "Daerah pesisir dan pantai dangkal", "Daerah yang jauh dari permukaan dan dasar laut", "Daerah tepat di garis khatulistiwa"], kunci_jawaban: "Daerah yang jauh dari permukaan dan dasar laut"},
+    { kategori: "Bab 2: Arus Geostropik", tipe: "tf", pertanyaan: "Pada kondisi setimbang (Arus Geostropik) di BBU, arus bergerak sedemikian rupa sehingga muka air yang tinggi berada di sebelah kiri arah arus.", pilihan: ["Benar", "Salah"], kunci_jawaban: "Salah"},
+    { kategori: "Bab 2: Arus Geostropik", tipe: "pg", pertanyaan: "Berdasarkan distribusi densitas di BBU, arus geostropik bergerak sedemikian rupa sehingga air yang lebih ringan (hangat) berada di sebelah...", pilihan: ["Kanan arus", "Kiri arus", "Depan arus", "Bawah arus"], kunci_jawaban: "Kanan arus"},
+    { kategori: "Bab 2: Arus Geostropik", tipe: "pg", pertanyaan: "Hubungan antara gradien vertikal kecepatan arus geostropik dengan gradien horizontal densitas disebut sebagai persamaan...", pilihan: ["Ekman Spiral", "Continuity Equation", "Thermal Winds", "Hydrostatic Equation"], kunci_jawaban: "Thermal Winds"},
+    { kategori: "Bab 2: Arus Geostropik", tipe: "pg", pertanyaan: "Satuan geopotensial yang sering digunakan oleh ahli oseanografi untuk kemudahan numerik adalah 'dinamik-meter'. Berapa nilai 1 dyn.m?", pilihan: ["1 J/Kg", "10 J/Kg", "100 J/Kg", "0.1 J/Kg"], kunci_jawaban: "10 J/Kg"},
+    { kategori: "Bab 2: Arus Geostropik", tipe: "tf", pertanyaan: "Semakin besar slope (kemiringan) muka air atau slope isobar, maka semakin kuat pula arus geostropik yang terbentuk.", pilihan: ["Benar", "Salah"], kunci_jawaban: "Benar"},
+    { kategori: "Bab 2: Arus Geostropik", tipe: "pg", pertanyaan: "Apa yang dimaksud dengan 'Permukaan Geopotensial'?", pilihan: ["Permukaan di mana densitas air laut selalu konstan", "Permukaan di mana gaya gravitasi tegak lurus di setiap titiknya", "Permukaan yang dipengaruhi kuat oleh gesekan angin", "Permukaan di mana kecepatan arus mencapai nilai maksimum"], kunci_jawaban: "Permukaan di mana gaya gravitasi tegak lurus di setiap titiknya"},
+    { kategori: "Bab 2: Arus Geostropik", tipe: "pg", pertanyaan: "Mengapa metode perhitungan arus geostropik sulit diterapkan di daerah Equator (Khatulistiwa)?", pilihan: ["Karena densitas air terlalu rendah", "Karena parameter Coriolis (f) bernilai nol", "Karena tekanan atmosfer terlalu tinggi", "Karena tidak ada gradien tekanan di sana"], kunci_jawaban: "Karena parameter Coriolis (f) bernilai nol"},
+    { kategori: "Bab 2: Arus Geostropik", tipe: "tf", pertanyaan: "Perhitungan geostropik antara dua stasiun oseanografi langsung memberikan nilai kecepatan absolut, bukan kecepatan relatif.", pilihan: ["Benar", "Salah"], kunci_jawaban: "Salah"},
+    { kategori: "Bab 2: Arus Geostropik", tipe: "pg", pertanyaan: "Metode yang digunakan untuk menentukan kecepatan absolut dengan memanfaatkan perubahan arah arus terhadap kedalaman dikenal dengan nama...", pilihan: ["Alpha Spiral", "Beta Spiral", "Gamma Method", "Delta Current"], kunci_jawaban: "Beta Spiral"},
+    { kategori: "Bab 2: Arus Geostropik", tipe: "tf", pertanyaan: "Persamaan geostropik dapat digunakan dengan akurat di daerah perairan yang sangat dangkal di mana gaya gesekan sangat penting.", pilihan: ["Benar", "Salah"], kunci_jawaban: "Salah"},
+
+    // --- BAB 3: ARUS AKIBAT ANGIN ---
+    { kategori: "Bab 3: Arus Akibat Angin", tipe: "pg", pertanyaan: "Ilmuwan yang merumuskan model matematis spiral arus pada tahun 1905 adalah...", pilihan: ["F. Nansen", "V.W. Ekman", "H. Stommel", "W. Munk"], kunci_jawaban: "V.W. Ekman" },
+    { kategori: "Bab 3: Arus Akibat Angin", tipe: "pg", pertanyaan: "Arah penyimpangan arus permukaan terhadap arah angin di BBU menurut teori Ekman adalah...", pilihan: ["45 ke kiri", "45 ke kanan", "90 ke kanan", "Sejajar angin"], kunci_jawaban: "45 ke kanan" },
+    { kategori: "Bab 3: Arus Akibat Angin", tipe: "tf", pertanyaan: "Arah total Transpor Ekman (net transport) di BBU adalah 90 derajat ke sebelah kanan arah angin.", pilihan: ["Benar", "Salah"], kunci_jawaban: "Benar" },
+    { kategori: "Bab 3: Arus Akibat Angin", tipe: "pg", pertanyaan: "Coastal Upwelling di BBU terjadi bila Transpor Ekman bergerak...", pilihan: ["Menuju pantai", "Menjauhi pantai (ke lepas pantai)", "Sejajar pantai", "Ke dasar laut"], kunci_jawaban: "Menjauhi pantai (ke lepas pantai)" },
+    { kategori: "Bab 3: Arus Akibat Angin", tipe: "pg", pertanyaan: "Sistem arus skala besar di daerah subtropik yang dipicu angin Pasat dan Westerlies disebut...", pilihan: ["Equatorial Flow", "Subtropical Gyre", "Western Boundary Jet", "Polar Vortex"], kunci_jawaban: "Subtropical Gyre" },
+    { kategori: "Bab 3: Arus Akibat Angin", tipe: "tf", pertanyaan: "Intensifikasi arus bagian barat (Western Boundary Current) menyebabkan arus di sisi barat samudera lebih sempit dan lebih kuat.", pilihan: ["Benar", "Salah"], kunci_jawaban: "Benar" },
+    { kategori: "Bab 3: Arus Akibat Angin", tipe: "pg", pertanyaan: "Konvergensi Ekman di pusat Gyre menyebabkan permukaan laut menumpuk, fenomena ini disebut...", pilihan: ["Upwelling", "Downwelling", "Coastal Jet", "Thermal Wind"], kunci_jawaban: "Downwelling" },
+    { kategori: "Bab 3: Arus Akibat Angin", tipe: "pg", pertanyaan: "Berapa kedalaman rata-rata pengaruh angin (Kedalaman Ekman) di laut?", pilihan: ["10 - 50 m", "100 - 300 m", "500 - 800 m", "Di atas 1000 m"], kunci_jawaban: "100 - 300 m" },
+    { kategori: "Bab 3: Arus Akibat Angin", tipe: "tf", pertanyaan: "Di Belahan Bumi Selatan (BBS), Transpor Ekman mengarah 90 derajat ke sebelah kiri arah angin.", pilihan: ["Benar", "Salah"], kunci_jawaban: "Benar" },
+    { kategori: "Bab 3: Arus Akibat Angin", tipe: "pg", pertanyaan: "Kecepatan arus berkurang terhadap kedalaman akibat...", pilihan: ["Tekanan", "Viskositas air laut", "Cahaya matahari", "Gravitasi"], kunci_jawaban: "Viskositas air laut"},
+    { kategori: "Bab 3: Arus Akibat Angin", tipe: "pg", pertanyaan: "Sistem arus skala besar di daerah subtropik disebut...", pilihan: ["Equatorial Current", "Subtropical Gyre", "Western Boundary", "Antarctic Current"], kunci_jawaban: "Subtropical Gyre"},
+    { kategori: "Bab 3: Arus Akibat Angin", tipe: "pg", pertanyaan: "Western Boundary Current (seperti Kuroshio) memiliki karakteristik berikut, kecuali...", pilihan: ["Kuat", "Sempit", "Dalam", "Lambat"], kunci_jawaban: "Lambat"},
+    { kategori: "Bab 3: Arus Akibat Angin", tipe: "tf", pertanyaan: "Di BBS, arah sirkulasi Subtropical Gyre adalah searah jarum jam.", pilihan: ["Benar", "Salah"], kunci_jawaban: "Salah"},
+    { kategori: "Bab 3: Arus Akibat Angin", tipe: "pg", pertanyaan: "Upwelling di equator terjadi karena...", pilihan: ["Angin barat", "Divergensi Transpor Ekman", "Konvergensi Transpor Ekman", "Gaya gravitasi"], kunci_jawaban: "Divergensi Transpor Ekman"},
+    { kategori: "Bab 3: Arus Akibat Angin", tipe: "pg", pertanyaan: "Apa pendorong utama yang memulai gerakan lapisan permukaan air laut pada arus yang dipengaruhi angin?", pilihan: ["Gaya Coriolis", "Tegangan (stres) angin", "Gradien densitas", "Gaya gravitasi"], kunci_jawaban: "Tegangan (stres) angin"},
+    { kategori: "Bab 3: Arus Akibat Angin", tipe: "pg", pertanyaan: "Mengapa kecepatan arus berkurang terhadap bertambahnya kedalaman pada lapisan Ekman?", pilihan: ["Karena air semakin dingin", "Akibat adanya viskositas atau gesekan antar lapisan air", "Karena gaya Coriolis menghilang di dasar", "Karena tekanan hidrostatik menahan air"], kunci_jawaban: "Akibat adanya viskositas atau gesekan antar lapisan air"},
+    { kategori: "Bab 3: Arus Akibat Angin", tipe: "tf", pertanyaan: "Secara kasar, kecepatan arus permukaan yang ditimbulkan oleh angin adalah sekitar 3% dari kecepatan angin tersebut.", pilihan: ["Benar", "Salah"], kunci_jawaban: "Benar"},
+    { kategori: "Bab 3: Arus Akibat Angin", tipe: "pg", pertanyaan: "Fenomena di mana arah arus semakin membelok dan kecepatannya semakin berkurang seiring bertambahnya kedalaman disebut...", pilihan: ["Geostrophic Balance", "Ekman Spiral", "Subtropical Gyre", "Thermohaline Circulation"], kunci_jawaban: "Ekman Spiral"},
+    { kategori: "Bab 3: Arus Akibat Angin", tipe: "tf", pertanyaan: "Di Belahan Bumi Selatan (BBS), Transpor Ekman mengarah 90 derajat ke sebelah kiri dari arah tiupan angin.", pilihan: ["Benar", "Salah"], kunci_jawaban: "Benar"},
+    { kategori: "Bab 3: Arus Akibat Angin", tipe: "pg", pertanyaan: "Siapa ilmuwan yang menjelaskan intensifikasi arus bagian barat secara kuantitatif pada 1948?", pilihan: ["Nansen", "Ekman", "Stommel", "Munk"], kunci_jawaban: "Stommel" }
+];
+
+let soalAktif = [], indeksSoal = 0, jawabanUser = [];
+
+function initMenu() {
+    const container = document.getElementById('menu-container');
+    container.innerHTML = ''; 
+    const kategoriUnik = [...new Set(databaseSoal.map(s => s.kategori))];
+    kategoriUnik.forEach(k => {
+        const btn = document.createElement('button');
+        btn.className = 'btn-outline';
+        btn.innerText = k;
+        btn.onclick = () => startQuiz(k);
+        container.appendChild(btn);
+    });
+}
+
+function startQuiz(k) {
+    soalAktif = k === 'Semua Topik' ? [...databaseSoal].sort(() => Math.random() - 0.5) : databaseSoal.filter(s => s.kategori === k);
+    indeksSoal = 0; 
+    jawabanUser = new Array(soalAktif.length).fill(""); 
+    document.getElementById('home-screen').style.display = 'none';
+    document.getElementById('result-screen').style.display = 'none'; 
+    document.getElementById('quiz-screen').style.display = 'block';
+    document.getElementById('current-category-text').innerText = k;
+    renderSoal();
+}
+
+function renderSoal() {
+    const s = soalAktif[indeksSoal];
+    document.getElementById('question-counter').innerText = `Soal ${indeksSoal + 1} / ${soalAktif.length}`;
+    document.getElementById('progress-bar').style.width = `${((indeksSoal + 1) / soalAktif.length) * 100}%`;
+    document.getElementById('question-text').innerText = s.pertanyaan;
+    
+    const container = document.getElementById('answer-container');
+    container.innerHTML = '';
+
+    const div = document.createElement('div');
+    div.className = 'options-list';
+    
+    if(s.tipe === 'tf') {
+        div.style.display = 'grid';
+        div.style.gridTemplateColumns = '1fr 1fr';
+    }
+
+    s.pilihan.forEach(o => {
+        const lbl = document.createElement('label'); 
+        lbl.className = 'option-item' + (jawabanUser[indeksSoal] === o ? ' selected' : '');
+        lbl.innerHTML = `<input type="radio" name="opt" ${jawabanUser[indeksSoal] === o ? 'checked' : ''}> ${o}`;
+        lbl.onclick = () => {
+            jawabanUser[indeksSoal] = o;
+            renderSoal(); 
+        };
+        div.appendChild(lbl);
+    });
+    container.appendChild(div);
+
+    document.getElementById('btn-prev').style.display = indeksSoal === 0 ? 'none' : 'block';
+    document.getElementById('btn-next').style.display = indeksSoal === soalAktif.length - 1 ? 'none' : 'block';
+}
+
+function nextQuestion() { if (indeksSoal < soalAktif.length - 1) { indeksSoal++; renderSoal(); } }
+function prevQuestion() { if (indeksSoal > 0) { indeksSoal--; renderSoal(); } }
+
+function showResults() {
+    const belum = jawabanUser.filter(j => j === "").length;
+    if (belum > 0) { if (!confirm(`Masih ada ${belum} soal belum diisi. Tetap lihat hasil?`)) return; }
+
+    document.getElementById('quiz-screen').style.display = 'none';
+    document.getElementById('result-screen').style.display = 'block';
+    
+    let skor = 0;
+    const rev = document.getElementById('review-container'); rev.innerHTML = '';
+    
+    soalAktif.forEach((s, i) => {
+        const u = jawabanUser[i];
+        const card = document.createElement('div'); card.className = 'review-card';
+        let isWrong = u !== s.kunci_jawaban;
+        if (isWrong) card.classList.add('wrong-pg');
+        if (!isWrong) skor++;
+
+        card.innerHTML = `
+            <div>
+                <span class="review-badge">${s.tipe.toUpperCase()}</span>
+                <span style="font-weight:bold">${i+1}. ${s.pertanyaan}</span>
+            </div>
+            <div style="font-size:12px; color:#666; margin-top:15px;">Jawaban Anda:</div>
+            <div class="ans-user">${u === "" ? "Tidak diisi" : u} ${isWrong ? '<span style="color:red; font-weight:bold"> (Salah)</span>' : '<span style="color:green; font-weight:bold"> (Benar)</span>'}</div>
+            <div style="font-size:12px; color:#666; margin-top:10px">Jawaban Kunci:</div>
+            <div class="ans-ref">${s.kunci_jawaban}</div>
+        `;
+        rev.appendChild(card);
+    });
+    
+    document.getElementById('score-category-name').innerText = document.getElementById('current-category-text').innerText;
+    document.getElementById('score-text-total').innerText = `${skor} / ${soalAktif.length}`;
+    window.scrollTo(0,0);
+}
+
+initMenu();
+</script>
+</body>
+</html>
